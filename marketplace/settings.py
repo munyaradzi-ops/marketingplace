@@ -20,8 +20,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-s#e0)$rt%w_*cht^q#ujtj6r-1nbzoz*n+2s)u%69c=a9=uml)')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DEBUG', 'False').lower() in ('true', '1', 't')
-
+DEBUG = "TRUE"
 ALLOWED_HOSTS = [
     os.environ.get('RAILWAY_PUBLIC_DOMAIN', '*'),
     '10.155.119.204',

@@ -1,0 +1,90 @@
+{% extends 'core/base.html' %}
+
+{% block title %}{% if category %}{{ category.name }}{% else %}Full Catalog{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+    
+    <!-- Header & Search Bar -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-6 border-b border-slate-800 mb-8">
+        <div>
+            <h1 class="text-2xl font-extrabold text-white tracking-tight">
+                {% if category %}{{ category.name }}{% else %}All Marketplace Inventory{% endif %}
+            </h1>
+            <p class="text-xs text-slate-400 mt-1">Showing {{ products.count }} available item{{ products.count|pluralize }}</p>
+        </div>
+
+        <form method="get" action="{% url 'products:product_list' %}" class="flex w-full md:w-80">
+            <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Search products..." 
+                   class="w-full bg-slate-900 border border-slate-700 text-slate-100 text-xs rounded-l-xl px-4 py-2.5 focus:outline-none focus:border-blue-500">
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-r-xl transition-colors">
+                Search
+            </button>
+        </form>
+    </div>
+
+    <!-- Main Layout: Sidebar + Product Grid -->
+    <div class="flex flex-col lg:flex-row gap-8">
+        
+        <!-- Category Sidebar -->
+        <aside class="w-full lg:w-60 shrink-0">
+            <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-5 sticky top-24">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Categories</h3>
+                <ul class="space-y-1.5 text-sm">
+                    <li>
+                        <a href="{% url 'products:product_list' %}" 
+                           class="block px-3 py-2 rounded-xl font-medium transition-colors {% if not category %}bg-blue-600 text-white{% else %}text-slate-400 hover:bg-slate-800 hover:text-white{% endif %}">
+                            All Categories
+                        </a>
+                    </li>
+                    {% for c in categories %}
+                    <li>
+                        <a href="{{ c.get_absolute_url }}" 
+                           class="block px-3 py-2 rounded-xl font-medium transition-colors {% if category.slug == c.slug %}bg-blue-600 text-white{% else %}text-slate-400 hover:bg-slate-800 hover:text-white{% endif %}">
+                            {{ c.name }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Product Cards Grid -->
+        <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+            {% for product in products %}
+            <div class="group bg-slate-900/50 border border-slate-800 rounded-2xl overflow-hidden shadow-lg hover:border-slate-700 transition-all flex flex-col justify-between">
+                <div>
+                    <div class="relative bg-slate-950 h-48 w-full flex items-center justify-center overflow-hidden border-b border-slate-800/60">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="object-cover h-full w-full group-hover:scale-105 transition-transform duration-300">
+                        {% else %}
+                            <span class="text-xs text-slate-600">No Image</span>
+                        {% endif %}
+                        <span class="absolute top-3 left-3 px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-900/90 text-slate-300 border border-slate-700">
+                            {{ product.category.name }}
+                        </span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="text-base font-bold text-white truncate">{{ product.name }}</h3>
+                        <p class="text-xs text-slate-400 line-clamp-2 mt-1 min-h-[32px]">{{ product.description|default:"No description provided." }}</p>
+                    </div>
+                </div>
+
+                <div class="p-5 pt-0 flex items-center justify-between border-t border-slate-800/40 mt-2 pt-3">
+                    <span class="text-lg font-black text-white">${{ product.price }}</span>
+                    <a href="{{ product.get_absolute_url }}" class="bg-slate-800 hover:bg-blue-600 text-slate-200 hover:text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-colors">
+                        View &rarr;
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-span-full border border-dashed border-slate-800 rounded-2xl p-12 text-center">
+                <p class="text-sm font-bold text-slate-300">No matching products found.</p>
+                <a href="{% url 'products:product_list' %}" class="inline-block mt-3 text-xs font-bold text-blue-400 hover:underline">Reset Filters</a>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

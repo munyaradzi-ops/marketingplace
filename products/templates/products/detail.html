@@ -1,39 +1,79 @@
 {% extends 'core/base.html' %}
 
-{% block title %}{{ product.name }}{% endblock %}
+{% block title %}{{ product.name }} | Marketplace{% endblock %}
 
 {% block content %}
-<div class="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm max-w-4xl mx-auto p-6 md:p-10 grid grid-cols-1 md:grid-cols-2 gap-8">
-    <!-- Product Image -->
-    <div class="bg-gray-50 rounded-xl flex items-center justify-center overflow-hidden h-96 w-full">
-        {% if product.image %}
-            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="object-cover h-full w-full">
-        {% else %}
-            <span class="text-gray-400">No Image Available</span>
-        {% endif %}
+<div class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+
+    <!-- Breadcrumb Navigation -->
+    <nav class="flex items-center space-x-2 text-xs text-slate-400 mb-8">
+        <a href="{% url 'products:product_list' %}" class="hover:text-white transition-colors">Catalog</a>
+        <span>/</span>
+        <a href="{{ product.category.get_absolute_url }}" class="hover:text-white transition-colors">{{ product.category.name }}</a>
+        <span>/</span>
+        <span class="text-slate-200 font-semibold truncate">{{ product.name }}</span>
+    </nav>
+
+    <!-- Main Product Showcase Card -->
+    <div class="bg-slate-900/60 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-2">
+        
+        <!-- Left: Product Image -->
+        <div class="bg-slate-950 flex items-center justify-center p-8 border-b md:border-b-0 md:border-r border-slate-800 min-h-[360px]">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="max-h-96 w-auto object-contain rounded-xl shadow-lg">
+            {% else %}
+                <div class="text-center text-slate-600 space-y-2">
+                    <p class="text-sm font-semibold">No Image Available</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Right: Product Details & Add to Cart -->
+        <div class="p-8 md:p-10 flex flex-col justify-between space-y-8">
+            <div class="space-y-4">
+                <span class="inline-block px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                    {{ product.category.name }}
+                </span>
+                
+                <h1 class="text-3xl font-extrabold text-white tracking-tight">{{ product.name }}</h1>
+                
+                <div class="flex items-baseline space-x-3 pt-1">
+                    <span class="text-3xl font-black text-white">${{ product.price }}</span>
+                    {% if product.available %}
+                        <span class="text-xs font-bold text-emerald-400 bg-emerald-950/60 border border-emerald-800/50 px-2.5 py-0.5 rounded-md">In Stock</span>
+                    {% else %}
+                        <span class="text-xs font-bold text-rose-400 bg-rose-950/60 border border-rose-800/50 px-2.5 py-0.5 rounded-md">Out of Stock</span>
+                    {% endif %}
+                </div>
+
+                <div class="border-t border-slate-800 pt-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Description</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed">
+                        {{ product.description|default:"No detailed description provided for this item."|linebreaksbr }}
+                    </p>
+                </div>
+            </div>
+
+          {% if product.available %}
+<form action="{% url 'cart:cart_add' product.id %}" method="post" class="pt-6 border-t border-slate-800 space-y-4">
+    {% csrf_token %}
+    <div class="flex items-center gap-4">
+        <div class="w-28">
+            <label for="id_quantity" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Quantity</label>
+            <input type="number" name="quantity" id="id_quantity" value="1" min="1" max="20" 
+                   class="w-full bg-slate-950 border border-slate-700 text-white text-sm font-bold rounded-xl px-3 py-2.5 focus:outline-none focus:border-blue-500">
+        </div>
+        <input type="hidden" name="override" value="False">
+        
+        <button type="submit" class="flex-1 mt-5 bg-blue-600 hover:bg-blue-500 text-white font-bold text-sm py-3 px-6 rounded-xl shadow-lg shadow-blue-600/20 transition-all">
+            Add to Cart &rarr;
+        </button>
     </div>
+</form>
+{% endif %}
 
-    <!-- Product Meta Data & Action -->
-    <div class="flex flex-col justify-between">
-        <div>
-            <a href="{% url 'products:category_detail' product.category.slug %}" class="text-xs uppercase tracking-wider font-semibold text-blue-600 hover:underline mb-2 block">
-                {{ product.category.name }}
-            </a>
-            <h1 class="text-3xl font-extrabold text-gray-900 mb-4">{{ product.name }}</h1>
-            <p class="text-gray-600 leading-relaxed mb-6">{{ product.description|default:"No description provided for this item." }}</p>
         </div>
 
-        <div class="pt-6 border-t border-gray-100 flex items-center justify-between">
-            <span class="text-3xl font-black text-gray-900">${{ product.price }}</span>
-            
-            <!-- Secure Add to Cart Action -->
-            <form action="{% url 'cart:cart_add' product.id %}" method="post">
-                {% csrf_token %}
-                <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition-colors duration-150">
-                    Add to Cart
-                </button>
-            </form>
-        </div>
     </div>
 </div>
 {% endblock %}
